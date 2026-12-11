@@ -2,6 +2,8 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
+@source not "../../public/**/*.svg";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
