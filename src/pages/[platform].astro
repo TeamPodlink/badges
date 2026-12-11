@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { BadgeStudio } from '../components/BadgeStudio';
+import { ACTIVE_PLATFORMS } from '../lib/badge';
+import type { Platform } from '@podlink/icons';
+
+export function getStaticPaths() {
+  return ACTIVE_PLATFORMS.map((platform) => ({
+    params: { platform: platform.id },
+    props: { platform },
+  }));
+}
+
+interface Props {
+  platform: Platform;
+}
+
+const { platform } = Astro.props;
+---
+
+<Layout
+  title={`${platform.name} · Podlink Badges`}
+  description={`Create and download a ${platform.name} badge in SVG, PNG, and WebP. Powered by @podlink/icons.`}
+>
+  <BadgeStudio initialPlatformId={platform.id} client:load />
+</Layout>
