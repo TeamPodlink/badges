@@ -2,6 +2,10 @@
   "name": "podcast-badges",
   "type": "module",
   "version": "0.0.1",
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=22"
+  },
   "description": "Podlink Badges - Minimal podcast badge creator studio powered by @podlink/icons",
   "scripts": {
     "dev": "astro dev",

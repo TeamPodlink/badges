@@ -62,3 +62,12 @@ pnpm dev
 pnpm type-check
 pnpm build
 ```
+
+## Deployment
+
+Hosted on Cloudflare Pages (`wrangler.toml` sets `pages_build_output_dir = "dist"`):
+
+- **Build command**: `pnpm build`
+- **Build output directory**: `dist`
+- **Node version**: `22` (via `.node-version`)
+
