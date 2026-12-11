@@ -40,6 +40,10 @@ Every active platform is pre-rendered at `/{platform}` (with alias resolution vi
 | `bg` | 3- or 6-digit hex (with or without `#`), or `none` | `000000` |
 | `border` | 3- or 6-digit hex (with or without `#`), or `none` | `a6a6a6` |
 
+### Legacy SVG embeds
+
+Existing embeds such as `/badges/spotify-dark.svg`, `/badges/spotify-light.svg`, and `/icons/spotify.svg` use the original artwork from commit `4fb93f5`. Keep the files in `public/badges/` and `public/icons/` unchanged, including retired platforms. The editor continues to use `@podlink/icons` for new exports.
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
@@ -61,6 +65,7 @@ pnpm dev
 ```sh
 pnpm type-check
 pnpm build
+node --test tests/legacy-assets.test.mjs
 ```
 
 ## Deployment
