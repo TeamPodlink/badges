@@ -1,12 +1,15 @@
 ---
-import "../styles/global.css";
+import '../styles/global.css';
 
 export interface Props {
   title: string;
   description?: string;
 }
 
-const { title, description = "Podcast Badges by Podlink - A collection of vector podcast app icons and badges" } = Astro.props;
+const {
+  title,
+  description = 'Create and download podcast platform badges in SVG, PNG, and WebP. Powered by @podlink/icons.',
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -18,12 +21,21 @@ const { title, description = "Podcast Badges by Podlink - A collection of vector
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-
-
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('theme');
+        if (
+          t === 'dark' ||
+          (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        ) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-gray-50 min-h-screen">
-    <main class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <slot />
-    </main>
+  <body
+    class="overscroll-none bg-neutral-100 font-sans text-black antialiased dark:bg-neutral-950 dark:text-white"
+  >
+    <slot />
   </body>
 </html>

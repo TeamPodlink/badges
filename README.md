@@ -1,10 +1,64 @@
-# Podcast Badges by Podlink
+# Podlink Badges
 
-While building [Podlink](https://pod.link), I’ve spent an inordinate amount of time collecting and optimizing high quality versions of every podcast app icon I could find, often redrawing raster images as SVGs. After seeing my distinctive versions crop up here and there, I've decided to publish my full collection as **Podcast Badges by Podlink**. Please refer to the linked guidelines (when available) for official badges and usage guidelines.
+A minimal browser studio for creating and downloading podcast platform badges in vector (SVG) and raster (PNG, WebP) formats.
 
-> [!IMPORTANT]  
-> All trademarks are the property of their respective owners. This collection is provided for educational and promotional use only.
+Podcast icon artwork and platform metadata now live in [`@podlink/icons`](https://www.npmjs.com/package/@podlink/icons) ([icons.podlink.com](https://icons.podlink.com) · [TeamPodlink/icons](https://github.com/TeamPodlink/icons)), which supplants this repository as the source of truth for raw icons.
 
-## 🚀 Live Site
+> [!IMPORTANT]
+> All trademarks are the property of their respective owners. Badges generated with this tool are provided for educational and promotional use only; please check each platform's brand guidelines before shipping its mark.
 
-Visit the live site: [https://badges.podlink.com](https://badges.podlink.com)
+## Live Site
+
+[https://badges.podlink.com](https://badges.podlink.com)
+
+## Features
+
+- **119 active platforms** powered by `@podlink/icons`, searchable by name, ID, or alias.
+- **Direct on-canvas text editing**: Click the prefix or label directly on the badge to edit (supports single-line, icon-only, and cross-platform vector `` glyph rendering for Apple Podcasts).
+- **Apple-matched badge geometry**: Continuous squircle corners, `0.875` border outline, and optical spacing/typography modeled on Apple's 40px Podcasts badge.
+- **Icon shapes & styles**: `Superellipse`, `iOS`, `Circle`, and `Square` icon silhouettes in `Liquid Glass` or `Flat` vector style.
+- **Themes**: `Light`, `Dark`, `Charcoal`, or `Custom` (Light/Dark text with progressive switches and Hue/Brightness sliders for background and border).
+- **Canvas zoom**: Trackpad and touch pinch-to-zoom, `Ctrl`/`Cmd` + scroll wheel, keyboard shortcuts, and on-canvas zoom controls (`1×`–`6×`).
+- **Vector & raster exports**: Download **SVG**, **PNG** (`1×`, `2×`, `3×`, `4×`), or **WebP** (`2×`), or copy SVG markup, PNG image, or a shareable URL directly to your clipboard.
+
+## URLs & Parameters
+
+Every active platform is pre-rendered at `/{platform}` (with alias resolution via `404.html`). Options stay synced with query parameters so any badge configuration can be shared or bookmarked:
+
+- `https://badges.podlink.com/spotify?theme=light`
+- `https://badges.podlink.com/overcast?iconShape=circle&iconStyle=flat&theme=custom&bg=fc7e0f&border=none`
+
+| Parameter | Values | Default |
+| --- | --- | --- |
+| `/{platform}` | `@podlink/icons` platform ID or alias in pathname | `apple` (`/`) |
+| `prefix` | Prefix text, or empty (`prefix=`) for a single-line badge | Platform/category default (e.g. `Listen on`, `Watch on`, `Follow on`, `Support on`) |
+| `label` | Main label text, or empty (`label=`) for icon-only | Platform default (e.g. `Podcasts`, `RSS Feed`) |
+| `iconShape` | `superellipse` \| `ios` \| `circle` \| `square` | `superellipse` |
+| `iconStyle` | `glass` \| `flat` | `glass` |
+| `theme` | `light` \| `dark` \| `charcoal` \| `custom` | `dark` |
+| `text` | `light` \| `dark` (activates `custom` theme) | `light` |
+| `bg` | 3- or 6-digit hex (with or without `#`), or `none` | `000000` |
+| `border` | 3- or 6-digit hex (with or without `#`), or `none` | `a6a6a6` |
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+L` | Toggle light/dark UI theme |
+| `+` / `-` (or `Cmd`/`Ctrl` + `+`/`-`) | Zoom canvas in / out |
+| `0` (or `Cmd`/`Ctrl` + `0`) | Reset canvas zoom to `4×` |
+| `Enter` / `Esc` / `Tab` | Commit or move between inline badge text fields |
+
+## Development
+
+Built with Astro, React, Tailwind CSS v4, and `@podlink/icons`.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+```sh
+pnpm type-check
+pnpm build
+```
