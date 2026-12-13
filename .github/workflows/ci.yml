@@ -32,3 +32,6 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Check legacy SVG URLs
+        run: node --test tests/legacy-assets.test.mjs
