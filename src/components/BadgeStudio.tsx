@@ -10,6 +10,7 @@ import {
   downloadBadgeRaster,
   downloadBadgeSvg,
   getBadgeDimensions,
+  getBadgeTextContext,
   getDefaultPlatformPrefix,
   getDefaultPlatformLabel,
   parseBadgeConfigFromLocation,
@@ -294,10 +295,12 @@ export function BadgeStudio({ initialPlatformId }: BadgeStudioProps = {}) {
   const defaultPrefix = useMemo(() => getDefaultPlatformPrefix(platform), [platform]);
   const defaultLabel = useMemo(() => getDefaultPlatformLabel(platform), [platform]);
 
-  const badgeDims = useMemo(() => {
-    void isClient;
-    return getBadgeDimensions(config);
-  }, [config, isClient]);
+  // Match the prerendered SVG until hydration finishes, then measure with the browser font.
+  const textContext = isClient ? getBadgeTextContext() : null;
+  const badgeDims = useMemo(
+    () => getBadgeDimensions(config, { textContext }),
+    [config, textContext],
+  );
 
   const isModified = useMemo(
     () =>
@@ -550,7 +553,7 @@ export function BadgeStudio({ initialPlatformId }: BadgeStudioProps = {}) {
             <BadgeCanvasEditor
               config={config}
               zoom={zoom}
-              isClient={isClient}
+              textContext={textContext}
               customLabel={customLabel}
               defaultPrefix={defaultPrefix}
               defaultLabel={defaultLabel}

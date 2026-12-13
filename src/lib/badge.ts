@@ -360,25 +360,26 @@ export function prefixSvgContent(markup: string, prefix: string): string {
 
 let measureCanvas: HTMLCanvasElement | null = null;
 
+export function getBadgeTextContext(): CanvasRenderingContext2D | null {
+  if (typeof document === 'undefined') return null;
+  measureCanvas ??= document.createElement('canvas');
+  return measureCanvas.getContext('2d');
+}
+
 function measurePlainTextWidth(
   text: string,
   fontSize: number,
   fontWeight: number,
   letterSpacingEm: number,
+  context: CanvasRenderingContext2D | null,
 ): number {
   if (!text) return 0;
 
-  if (typeof document !== 'undefined') {
-    if (!measureCanvas) {
-      measureCanvas = document.createElement('canvas');
-    }
-    const ctx = measureCanvas.getContext('2d');
-    if (ctx) {
-      ctx.font = `${fontWeight} ${fontSize}px ${BADGE_FONT_FAMILY}`;
-      const baseWidth = ctx.measureText(text).width;
-      const tracking = letterSpacingEm * fontSize * Math.max(0, text.length - 1);
-      return Math.max(0, baseWidth + tracking);
-    }
+  if (context) {
+    context.font = `${fontWeight} ${fontSize}px ${BADGE_FONT_FAMILY}`;
+    const baseWidth = context.measureText(text).width;
+    const tracking = letterSpacingEm * fontSize * Math.max(0, text.length - 1);
+    return Math.max(0, baseWidth + tracking);
   }
 
   // Deterministic SSR fallback before client hydration
@@ -407,6 +408,7 @@ function layoutInlineRuns(
   fontSize: number,
   fontWeight: number,
   letterSpacingEm: number,
+  context: CanvasRenderingContext2D | null,
 ): { runs: InlineRun[]; totalWidth: number } {
   const parts = text.split(APPLE_GLYPH);
   const runs: InlineRun[] = [];
@@ -418,7 +420,7 @@ function layoutInlineRuns(
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i];
     if (part.length > 0) {
-      const width = measurePlainTextWidth(part, fontSize, fontWeight, letterSpacingEm);
+      const width = measurePlainTextWidth(part, fontSize, fontWeight, letterSpacingEm, context);
       runs.push({ kind: 'text', value: part, x: cursor, width });
       cursor += width;
     }
@@ -449,15 +451,22 @@ function measureTextWidth(
   fontSize: number,
   fontWeight: number,
   letterSpacingEm: number,
+  context: CanvasRenderingContext2D | null,
 ): number {
   if (!text) return 0;
   if (!text.includes(APPLE_GLYPH)) {
-    return measurePlainTextWidth(text, fontSize, fontWeight, letterSpacingEm);
+    return measurePlainTextWidth(text, fontSize, fontWeight, letterSpacingEm, context);
   }
-  return layoutInlineRuns(text, 0, fontSize, fontWeight, letterSpacingEm).totalWidth;
+  return layoutInlineRuns(text, 0, fontSize, fontWeight, letterSpacingEm, context).totalWidth;
 }
 
-function renderTextLine(text: string, x: number, baselineY: number, style: TextLineStyle): string {
+function renderTextLine(
+  context: CanvasRenderingContext2D | null,
+  text: string,
+  x: number,
+  baselineY: number,
+  style: TextLineStyle,
+): string {
   const opacityAttr =
     style.fillOpacity !== undefined ? ` fill-opacity="${style.fillOpacity}"` : '';
 
@@ -471,6 +480,7 @@ function renderTextLine(text: string, x: number, baselineY: number, style: TextL
     style.fontSize,
     style.fontWeight,
     style.letterSpacingEm,
+    context,
   );
   const glyphHeight = style.fontSize * 0.78;
   const glyphScale = glyphHeight / APPLE_GLYPH_VIEW_HEIGHT;
@@ -502,13 +512,14 @@ export interface BadgeDimensions {
 
 export interface BadgeDimensionOptions {
   editingField?: 'prefix' | 'label' | null;
+  textContext?: CanvasRenderingContext2D | null;
 }
 
 export function getBadgeDimensions(
   config: BadgeConfig,
   options: BadgeDimensionOptions = {},
 ): BadgeDimensions {
-  const { editingField = null } = options;
+  const { editingField = null, textContext = getBadgeTextContext() } = options;
   const prefix = config.prefix.trim();
   const label = config.label.trim();
   const hasPrefix = prefix.length > 0 || editingField === 'prefix';
@@ -541,6 +552,7 @@ export function getBadgeDimensions(
         PREFIX_FONT_SIZE,
         PREFIX_FONT_WEIGHT,
         PREFIX_TRACKING_EM,
+        textContext,
       ),
     );
     const labelWidth = Math.max(
@@ -550,6 +562,7 @@ export function getBadgeDimensions(
         LABEL_FONT_SIZE,
         LABEL_FONT_WEIGHT,
         LABEL_TRACKING_EM,
+        textContext,
       ),
     );
     textWidth = Math.max(prefixWidth, labelWidth);
@@ -569,6 +582,7 @@ export function getBadgeDimensions(
         SINGLE_LINE_FONT_SIZE,
         SINGLE_LINE_FONT_WEIGHT,
         SINGLE_LINE_TRACKING_EM,
+        textContext,
       ),
     );
   }
@@ -588,19 +602,24 @@ export function getBadgeDimensions(
   };
 }
 
-export interface BuildBadgeSvgOptions {
+export interface BuildBadgeSvgOptions extends BadgeDimensionOptions {
   idPrefix?: string;
   renderScale?: number;
   responsive?: boolean;
-  editingField?: 'prefix' | 'label' | null;
 }
 
 export function buildBadgeSvg(
   config: BadgeConfig,
   options: BuildBadgeSvgOptions = {},
 ): { svg: string; width: number; height: number; dims: BadgeDimensions } {
-  const { idPrefix = 'pb', renderScale = 1, responsive = false, editingField = null } = options;
-  const dims = getBadgeDimensions(config, { editingField });
+  const {
+    idPrefix = 'pb',
+    renderScale = 1,
+    responsive = false,
+    editingField = null,
+    textContext = getBadgeTextContext(),
+  } = options;
+  const dims = getBadgeDimensions(config, { editingField, textContext });
   const { width, height, iconX, iconY, textX, isTwoLine } = dims;
 
   const platform = getPlatform(config.platformId);
@@ -654,7 +673,7 @@ export function buildBadgeSvg(
   if (isTwoLine) {
     const prefixSvg =
       editingField !== 'prefix' && hasPrefix
-        ? renderTextLine(prefix, textX, PREFIX_BASELINE_Y, {
+        ? renderTextLine(textContext, prefix, textX, PREFIX_BASELINE_Y, {
             fontSize: PREFIX_FONT_SIZE,
             fontWeight: PREFIX_FONT_WEIGHT,
             letterSpacingEm: PREFIX_TRACKING_EM,
@@ -663,7 +682,7 @@ export function buildBadgeSvg(
         : '';
     const labelSvg =
       editingField !== 'label' && hasLabel
-        ? renderTextLine(label, textX, LABEL_BASELINE_Y, {
+        ? renderTextLine(textContext, label, textX, LABEL_BASELINE_Y, {
             fontSize: LABEL_FONT_SIZE,
             fontWeight: LABEL_FONT_WEIGHT,
             letterSpacingEm: LABEL_TRACKING_EM,
@@ -673,7 +692,7 @@ export function buildBadgeSvg(
     textSection = `${prefixSvg}${labelSvg}`;
   } else if ((hasPrefix || hasLabel) && editingField === null) {
     const singleText = hasLabel ? label : prefix;
-    textSection = renderTextLine(singleText, textX, SINGLE_LINE_BASELINE_Y, {
+    textSection = renderTextLine(textContext, singleText, textX, SINGLE_LINE_BASELINE_Y, {
       fontSize: SINGLE_LINE_FONT_SIZE,
       fontWeight: SINGLE_LINE_FONT_WEIGHT,
       letterSpacingEm: SINGLE_LINE_TRACKING_EM,
