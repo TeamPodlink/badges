@@ -22,7 +22,7 @@ type EditingField = 'prefix' | 'label' | null;
 interface BadgeCanvasEditorProps {
   config: BadgeConfig;
   zoom: number;
-  isClient: boolean;
+  textContext: CanvasRenderingContext2D | null;
   customLabel: boolean;
   defaultPrefix: string;
   defaultLabel: string;
@@ -34,7 +34,7 @@ interface BadgeCanvasEditorProps {
 export function BadgeCanvasEditor({
   config,
   zoom,
-  isClient,
+  textContext,
   customLabel,
   defaultPrefix,
   defaultLabel,
@@ -52,13 +52,13 @@ export function BadgeCanvasEditor({
   const previewPrefix = useMemo(() => `pv_${rawId.replace(/[^a-zA-Z0-9]/g, '')}`, [rawId]);
 
   const rendered = useMemo(() => {
-    void isClient;
     return buildBadgeSvg(config, {
       idPrefix: previewPrefix,
       responsive: true,
       editingField,
+      textContext,
     });
-  }, [config, previewPrefix, editingField, isClient]);
+  }, [config, previewPrefix, editingField, textContext]);
 
   useEffect(() => {
     if (editingField === 'prefix') {
